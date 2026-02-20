@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحقق X | التقرير الجنائي 0.0.23</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff002b;
+            --bg: #000000;
+            --paper: #e9ecef;
+            --gold: #ffc107;
+            --text: #ffffff;
+            --success: #28a745;
+        }
+        * { font-style: normal !important; box-sizing: border-box; font-family: 'Cairo', sans-serif; font-weight: 700; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
+        
+        #scr-splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10000; }
+        .splash-logo { font-size: 100px; color: var(--primary); font-weight: 900; text-shadow: 0 0 30px var(--primary); }
+        .loading-container { width: 250px; height: 4px; background: #222; margin-top: 30px; border-radius: 10px; overflow: hidden; }
+        .loading-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.1s; }
+
+        .container { width: 95%; max-width: 450px; padding: 30px 10px; display: none; text-align: center; }
+        .screen { display: none; animation: fadeIn 0.4s ease-out; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .logo-m { font-size: 80px; font-weight: 900; color: var(--primary); cursor: pointer; }
+        button { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 12px; font-size: 19px; font-weight: 900; cursor: pointer; width: 100%; margin: 12px 0; box-shadow: 0 6px 0 #800015; transition: 0.1s; }
+        button:active { transform: translateY(4px); box-shadow: 0 2px 0 #800015; }
+        button.secondary { background: #222; box-shadow: 0 6px 0 #000; }
+        button.action-btn { background: var(--success); box-shadow: 0 6px 0 #1e7e34; }
+
+        .envelope { background: var(--paper); color: #000; padding: 30px 20px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); margin: 20px 0; text-align: right; line-height: 1.6; border-right: 10px solid var(--primary); position: relative; min-height: 180px; }
+        .timer { font-size: 70px; color: var(--primary); font-weight: 900; margin: 10px 0; }
+        
+        #vote-alert { display: none; padding: 15px; border-radius: 10px; margin: 10px 0; font-size: 18px; border: 2px solid transparent; }
+        .alert-innocent { background: #1a1a1a; color: var(--gold); border-color: var(--gold); }
+        .alert-killer { background: var(--primary); color: white; border-color: white; }
+
+        .stamp { position: absolute; top: 10px; left: 10px; border: 8px double #800; color: #800; font-size: 45px; font-weight: 900; padding: 5px 20px; opacity: 0; z-index: 100; pointer-events: none; }
+        .stamp-active { animation: slam 0.2s forwards; opacity: 0.9; }
+        @keyframes slam { from { transform: scale(4); } to { transform: scale(1) rotate(-15deg); } }
+
+        input[type="text"] { width: 100%; padding: 18px; margin: 8px 0; background: #111; border: 2px solid #333; color: #fff; border-radius: 10px; }
+        input[type="range"] { width: 100%; accent-color: var(--primary); }
+        .music-btn { position: fixed; top: 15px; left: 15px; background: #111; border: 1px solid #444; color: #fff; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; z-index: 1001; }
+    </style>
+</head>
+<body>
+
+    <div id="scr-splash">
+        <div class="splash-logo">M</div>
+        <div class="loading-container"><div class="loading-bar" id="load-bar"></div></div>
+    </div>
+
+    <button class="music-btn" onclick="toggleMusic()" id="m-toggle">🔇</button>
+
+    <div class="container" id="main-content">
+        <div class="logo-m" onclick="location.reload()">M</div>
+
+        <div id="scr-start" class="screen active">
+            <h1 style="margin:0; font-weight:900; font-size:40px;">الـمُـحـقّـق X</h1>
+            <p style="color:var(--gold); font-size:14px; margin-bottom:30px;">كشف ملابسات الجريمة v0.0.23</p>
+            <button onclick="nav('scr-setup')">بدء ملف جديد</button>
+            <button class="secondary" onclick="nav('scr-settings')">الإعدادات</button>
+        </div>
+
+        <div id="scr-settings" class="screen">
+            <h2>إعدادات النظام</h2>
+            <div style="background:#111; padding:25px; border-radius:15px;">
+                <p>مستوى الصوت</p>
+                <input type="range" min="0" max="1" step="0.1" value="0.5" oninput="updateVol(this.value)">
+                <div style="margin-top:30px; border-top:1px solid #333; padding-top:15px; color:#777;">
+                    Programmer: <span style="color:var(--gold)">Mohamed Anwar</span><br>
+                    Version: 0.0.23
+                </div>
+            </div>
+            <button class="secondary" onclick="nav('scr-start')" style="margin-top:20px;">رجوع</button>
+        </div>
+
+        <div id="scr-setup" class="screen">
+            <h2>المشتبه بهم</h2>
+            <p>عدد الحاضرين: <b id="p-val" style="color:var(--primary)">4</b></p>
+            <input type="range" min="4" max="8" value="4" oninput="updateSetup(this.value)">
+            <div id="input-list" style="margin:20px 0;"></div>
+            <button onclick="validatePlayers()">تجهيز الملفات</button>
+        </div>
+
+        <div id="scr-pass" class="screen">
+            <h2 style="color:var(--gold)">مرر الهاتف</h2>
+            <div class="envelope" style="background:#000; color:#fff; border:2px dashed #444;">
+                <p>قم بتسليم الجهاز بهدوء إلى:</p>
+                <h1 id="next-player" style="color:var(--primary); font-size:35px;"></h1>
+            </div>
+            <button onclick="revealRole()">عرض دوري</button>
+        </div>
+
+        <div id="scr-reveal" class="screen">
+            <div class="envelope">
+                <h2 id="role-text" style="font-size:35px;"></h2>
+                <h3 id="job-text" style="color:var(--primary); border-top:1px solid #ccc; padding-top:15px;"></h3>
+                <p style="font-size:14px; color:#666;">احفظ هويتك جيداً، التقرير النهائي سيعتمد على أفعالك.</p>
+            </div>
+            <button onclick="nextStep()">التالي</button>
+        </div>
+
+        <div id="scr-crime" class="screen">
+            <h2 style="color:var(--primary)">ملف القضية</h2>
+            <div class="envelope" id="crime-desc" style="font-weight:700;"></div>
+            <button onclick="startInvestigation()">بدء التحقيق</button>
+        </div>
+
+        <div id="scr-round" class="screen">
+            <div id="vote-alert"></div>
+            <h3 id="round-num" style="color:var(--gold)"></h3>
+            <div class="envelope">
+                <div id="clue-box" style="font-weight:900; font-size:20px;"></div>
+            </div>
+            <div class="timer" id="timer">01:00</div>
+            <button onclick="goVote()">التصويت الآن</button>
+        </div>
+
+        <div id="scr-vote" class="screen">
+            <h2>اتخاذ قرار الاستبعاد</h2>
+            <div id="vote-list"></div>
+        </div>
+
+        <div id="scr-final" class="screen">
+            <h2 id="result-title">إغلاق الملف</h2>
+            <div class="envelope">
+                <div id="stamp" class="stamp"></div>
+                <div id="final-text"></div>
+            </div>
+            <button id="stamp-btn" onclick="applyStamp()">ختم التقرير</button>
+            <div id="post-game" style="display:none;">
+                <button class="action-btn" onclick="restartSame()">قضية جديدة (نفس اللاعبين)</button>
+                <button class="secondary" onclick="location.reload()">القائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="snd-bg" loop src="https://assets.mixkit.co/music/preview/mixkit-mysterious-suspense-663.mp3"></audio>
+    <audio id="snd-stamp" src="https://assets.mixkit.co/active_storage/sfx/2012/2012-preview.mp3"></audio>
+    <audio id="snd-click" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+
+    <script>
+        const stories = {
+            4: [
+                { 
+                    c: "وُجدت جثة الملياردير في مكتبه المقفل. النافذة مكسورة ولكنها صغيرة جداً لا تسمح بمرور إنسان.", 
+                    jobs: ["المحامي", "السكرتير", "عامل النظافة", "الحارس", "البستاني", "الطباخ", "المحاسب", "المسعف"], 
+                    clues: ["آثار الطين تتطابق مع حديقة القصر.", "خيط رفيع جداً عالق في القفل.", "المجرم شوهد يشتري مفاتيح ماستر!"],
+                    r: "استخدم الجاني خبرته في فتح الأقفال لدخول المكتب بهدوء، ثم قام بكسر النافذة من الداخل للتمويه بأن شخصاً صغيراً دخل منها، لكن خيط ملابسه العالق في القفل وأثر الطين من الحديقة فضحه."
+                },
+                { 
+                    c: "اختفاء عقد الألماس في قطار سريع أثناء عبور نفق مظلم.", 
+                    jobs: ["المضيف", "السائق", "الطبيب", "الصحفي", "المسافر", "البائع", "المفتش", "عامل الشحن"], 
+                    clues: ["وُجد مغناطيس في سلة المهملات.", "ساعة المضيف متوقفة بسبب مغناطيس.", "المجرم يرتدي قفازات حريرية!"],
+                    r: "قام الجاني باستغلال لحظة الظلام الدامس في النفق، واستخدم مغناطيساً صناعياً قوياً لسحب العقد من رقبة الضحية دون لمسها، ولكن توقف ساعته المفاجئ بسبب القوة المغناطيسية كشف توقيت جريمته."
+                },
+                { 
+                    c: "تحطم الغواصة الاستكشافية بعد تسرب مفاجئ في غرفة التحكم.", 
+                    jobs: ["المهندس", "الغواص", "العالم", "القبطان", "المساعد", "الفني", "الباحث", "الطبيب"], 
+                    clues: ["الصمامات قُطعت بآلة احترافية.", "المهندس شوهد يحمل حقيبة أدوات ثقيلة.", "نظام الإنذار عُطل يدوياً."],
+                    r: "استغل الجاني معرفته التقنية لتعطيل نظام الإنذار مسبقاً، ثم استخدم منشاراً هيدروليكياً من حقيبة أدواته لقطع الصمامات لسرقة العينات العلمية الثمينة أثناء ارتباك الطاقم."
+                },
+                { 
+                    c: "تسمم مدير المطعم بعد تذوق الحساء المخصص للزبائن.", 
+                    jobs: ["النادل", "الطباخ", "المحاسب", "المورد", "المشرف", "غاسل الأطباق", "الموزع", "الأمن"], 
+                    clues: ["ملعقة التذوق مفقودة من المطبخ.", "النادل كان يرتدي قفازات بلاستيكية.", "السم سريع المفعول جداً."],
+                    r: "لم يضع الجاني السم في القدر الكبير، بل وضعه بتركيز عالٍ على ملعقة التذوق الخاصة بالمدير فقط، وقام بالتخلص منها فوراً بعد الحادث، لكن ارتداؤه للقفازات في وقت غير معتاد أثار الشكوك."
+                },
+                { 
+                    c: "سرقة لوحة نادرة من المتحف. جهاز الإنذار تم تعطيله بالكامل.", 
+                    jobs: ["الكهربائي", "أمين المتحف", "الحارس", "المنظف", "المرشد", "المرمم", "المصور", "المدير"], 
+                    clues: ["رصد موجات تشويش قبل السرقة.", "أثر بصمة إصبع على لوحة التحكم.", "المجرم يمتلك تصريح دخول ليلي."],
+                    r: "استخدم الجاني جهاز تشويش إلكتروني لتعطيل الكاميرات والإنذار عن بُعد، ثم دخل بتصريحه الليلي، لكنه ارتكب خطأً فادحاً بترك بصمة إصبع واحدة أثناء إعادة ضبط لوحة التحكم."
+                },
+                { 
+                    c: "سقوط فنان السيرك من الأرجوحة العالية. الحبل قُطع بآلة حادة.", 
+                    jobs: ["لاعب السحر", "مروض الأسود", "المهرج", "مدير السيرك", "بائع التذاكر", "الموسيقي", "العامل", "المدرب"], 
+                    clues: ["ألياف حبل في صندوق الساحر.", "الساحر يمتلك خناجر مخفية.", "أثر زيت تشحيم على الحبل."],
+                    r: "قام الجاني بوضع زيت تشحيم على الحبل ليضعف تماسكه، ثم استخدم نصلاً مخفياً صغيراً لقطع الطبقة الخارجية للحبل لضمان سقوطه أثناء العرض، وقد وُجدت ألياف الحبل المتطايرة داخل صندوق معداته."
+                }
+            ]
+        };
+
+        const roundSettings = { 4: 3, 5: 4, 6: 5, 7: 6, 8: 7 };
+
+        // ملء القصص لجميع الأعداد
+        [5, 6, 7, 8].forEach(n => {
+            stories[n] = stories[4].map(s => ({...s}));
+        });
+
+        let state = { p: [], cur: null, idx: 0, round: 1, k: 0, r: 0, kCaught: 0, music: false, timer: null, vol: 0.5, names: [], totalRounds: 3, totalKillers: 0 };
+
+        function playClick() { let s = document.getElementById('snd-click'); s.currentTime=0; s.volume=0.3; s.play(); }
+        document.addEventListener('click', (e) => { if(e.target.tagName==='BUTTON') playClick(); });
+
+        window.onload = () => {
+            let bar = document.getElementById('load-bar');
+            let v = 0;
+            let iv = setInterval(() => {
+                v += 5; bar.style.width = v + "%";
+                if(v >= 100) { clearInterval(iv); document.getElementById('scr-splash').style.display='none'; document.getElementById('main-content').style.display='block'; }
+            }, 60);
+            updateSetup(4);
+        };
+
+        function nav(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+        function toggleMusic() { let m = document.getElementById('snd-bg'); state.music = !state.music; if(state.music) { m.play(); document.getElementById('m-toggle').innerText="🔊"; } else { m.pause(); document.getElementById('m-toggle').innerText="🔇"; } }
+        function updateVol(v) { state.vol = v; document.getElementById('snd-bg').volume = v; }
+        function updateSetup(v) { document.getElementById('p-val').innerText = v; let list = document.getElementById('input-list'); list.innerHTML = ""; for(let i=1; i<=v; i++) list.innerHTML += `<input type="text" id="p-name-${i}" placeholder="اسم اللاعب ${i}">`; }
+
+        function validatePlayers() {
+            let count = parseInt(document.getElementById('p-val').innerText);
+            let names = [];
+            for(let i=1; i<=count; i++) { names.push(document.getElementById(`p-name-${i}`).value.trim() || "لاعب " + i); }
+            state.names = names;
+            state.totalRounds = roundSettings[count];
+            setupGame(names);
+        }
+
+        function setupGame(names) {
+            let count = names.length;
+            let pool = stories[count];
+            state.cur = pool[Math.floor(Math.random() * pool.length)];
+            state.p = names.map(n => ({ name: n, role: 'innocent', alive: true }));
+            
+            let kCount = count >= 6 ? 2 : 1;
+            state.totalKillers = kCount;
+            state.k = kCount; 
+            state.r = count - kCount;
+            state.kCaught = 0;
+
+            let shuffledIndices = [...Array(count).keys()].sort(() => Math.random() - 0.5);
+            for(let i=0; i<kCount; i++) state.p[shuffledIndices[i]].role = 'killer';
+            
+            state.p.forEach((p, i) => p.job = state.cur.jobs[i]);
+            state.idx = 0; state.round = 1;
+            document.getElementById('vote-alert').style.display = 'none';
+            showPass();
+        }
+
+        function showPass() { nav('scr-pass'); document.getElementById('next-player').innerText = state.p[state.idx].name; }
+        function revealRole() {
+            nav('scr-reveal');
+            let p = state.p[state.idx];
+            document.getElementById('role-text').innerText = p.role === 'killer' ? "أنت القاتل 🔪" : "أنت بريء 😇";
+            document.getElementById('role-text').style.color = p.role === 'killer' ? "var(--primary)" : "#28a745";
+            document.getElementById('job-text').innerText = "هويتك: " + p.job;
+        }
+
+        function nextStep() { state.idx++; if(state.idx < state.p.length) showPass(); else { nav('scr-crime'); document.getElementById('crime-desc').innerText = state.cur.c; } }
+        function startInvestigation() { nav('scr-round'); runRound(); }
+
+        function runRound() {
+            document.getElementById('round-num').innerText = "الجولة " + state.round + " من " + state.totalRounds;
+            let clue = state.cur.clues[state.round-1] || "تم العثور على أثر مريب للجاني في المكان.";
+            document.getElementById('clue-box').innerText = clue;
+            startTimer(60);
+        }
+
+        function startTimer(s) {
+            let t = s; clearInterval(state.timer);
+            state.timer = setInterval(() => {
+                document.getElementById('timer').innerText = `00:${t < 10 ? '0' : ''}${t}`;
+                if(t <= 0) { clearInterval(state.timer); goVote(); }
+                t--;
+            }, 1000);
+        }
+
+        function goVote() {
+            clearInterval(state.timer); nav('scr-vote');
+            let list = document.getElementById('vote-list'); list.innerHTML = "";
+            state.p.forEach((p, i) => {
+                if(p.alive) {
+                    let b = document.createElement('button');
+                    b.innerHTML = `${p.name} <br><small style="opacity:0.6">${p.job}</small>`;
+                    b.onclick = () => processVote(i);
+                    list.appendChild(b);
+                }
+            });
+        }
+
+        function processVote(i) {
+            let p = state.p[i]; p.alive = false;
+            let alertBox = document.getElementById('vote-alert');
+            alertBox.style.display = 'block';
+
+            if(p.role === 'killer') {
+                state.kCaught++;
+                state.k--;
+                alertBox.className = 'alert-killer';
+                alertBox.innerText = `تم كشف المجرم رقم ${state.kCaught}: ${p.name} (${p.job})`;
+            } else {
+                state.r--;
+                alertBox.className = 'alert-innocent';
+                alertBox.innerText = `استبعاد خاطئ: ${p.name} (${p.job}) كان بريئاً 😇`;
+            }
+
+            if(state.k <= 0) { showFinal(true); return; }
+            if(state.r <= 0) { showFinal(false); return; }
+
+            state.round++;
+            if(state.round > state.totalRounds) {
+                showFinal(false);
+            } else {
+                nav('scr-round');
+                runRound();
+            }
+        }
+
+        function showFinal(win) {
+            nav('scr-final');
+            let killersArr = state.p.filter(p => p.role === 'killer');
+            let killerText = killersArr.map(p => `<b>${p.name} (${p.job})</b>`).join(' و ');
+            let stamp = document.getElementById('stamp');
+            
+            if(win) {
+                stamp.innerText = "اتحلت";
+                stamp.style.color = "#1e7e34";
+                document.getElementById('result-title').innerText = "تم إغلاق القضية";
+                document.getElementById('final-text').innerHTML = `<h3>نجاح باهر!</h3><p>لقد كشفت الجناة: ${killerText}. <br><br><b>ملخص الجريمة:</b><br>${state.cur.r}</p>`;
+            } else {
+                stamp.innerText = "هرب";
+                stamp.style.color = "#800";
+                document.getElementById('result-title').innerText = "قضية لم تُحل";
+                document.getElementById('final-text').innerHTML = `<h3>المجرم أفلت من العقاب!</h3><p>الجناة الحقيقيون هم: ${killerText}. <br><br><b>كيف نفذوا الجريمة؟</b><br>${state.cur.r}</p>`;
+            }
+            
+            document.getElementById('stamp-btn').style.display = 'block';
+            document.getElementById('post-game').style.display = 'none';
+            document.getElementById('stamp').classList.remove('stamp-active');
+        }
+
+        function applyStamp() {
+            document.getElementById('stamp').classList.add('stamp-active');
+            document.getElementById('snd-stamp').play();
+            document.getElementById('stamp-btn').style.display = 'none';
+            document.getElementById('post-game').style.display = 'block';
+        }
+
+        function restartSame() { setupGame(state.names); }
+    </script>
+</body>
+</html>
